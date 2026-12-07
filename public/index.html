@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RETROPOLI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="gear" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <path fill="currentColor" d="M6 0h4v2h2v2h2v2h2v4h-2v2h-2v2h-2v2H6v-2H4v-2H2v-2H0V6h2V4h2V2h2zM6 6v4h4V6z"/>
+  </symbol>
+  <!-- piksel kamera simgesi -->
+  <symbol id="cam" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <path fill="currentColor" d="M5 2h6v2h4v10H1V4h4zM6 6v1H5v4h1v1h4v-1h1V7h-1V6zM7 8h2v2H7zM12 5h2v1h-2z"/>
+  </symbol>
+</svg>
+<div id="app">
+  <main id="stage">
+    <canvas id="c"></canvas>
+
+    <div id="topbar">
+      <div class="logo">RETROPOLI</div>
+      <div id="roundinfo"></div>
+      <div id="econbadge" class="hidden"></div>
+      <span id="watchTag" class="hidden" data-en="👁 WATCHING">👁 İZLİYORSUN</span>
+      <button id="topLeave" type="button" class="hidden" data-en="◀ LEAVE ROOM">◀ ODADAN ÇIK</button>
+    </div>
+    <div id="tradebox"></div>
+    <div id="emolayer"></div>
+<div id="econpop" class="hidden"></div>
+
+    <div id="camctl" class="pixbox">
+      <button data-cam="follow" id="followBtn" class="iconbtn" title="Kamera: piyonunu takip et (G) · kamerayı elle çevirince takip biter" data-en-title="Camera: follow your token (G) · moving the camera by hand ends follow"><svg><use href="#cam"/></svg><span id="camLabel"></span></button>
+      <button data-cam="snd" title="Ses aç/kapat" data-en-title="Sound on/off" id="sndBtn">SES</button>
+      <button data-cam="set" title="Oyun ayarları" data-en-title="Game settings" class="iconbtn"><svg><use href="#gear"/></svg></button>
+    </div>
+
+    <div id="deedwrap" class="hidden"><div id="deed"></div></div>
+    <div id="cardpop" class="hidden"></div>
+    <div id="payfx"></div>
+    <div id="rentpop" class="hidden"></div>
+    <div id="jailpop" class="hidden"></div>
+    <div id="auction" class="hidden"></div>
+    <div id="tray" class="hidden"></div>
+
+    <div id="actions" class="pixbox">
+      <div id="turnline"></div>
+      <div id="dicebar" class="hidden">
+        <div id="barhint" data-en="&lt;b&gt;Hold&lt;/b&gt; ROLL, &lt;b&gt;release&lt;/b&gt; on the number you want (Space works too)">ZAR AT tuşuna <b>basılı tut</b>, istediğin sayıda <b>bırak</b> (Boşluk da olur)</div>
+        <div id="bar"></div>
+        <div id="barinfo">&nbsp;</div>
+      </div>
+      <div id="buttons"></div>
+    </div>
+  </main>
+
+  <aside id="side">
+    <section id="players" class="pixbox"><h2 data-en="PLAYERS">OYUNCULAR</h2><div id="plist"></div></section>
+    <section id="paper">
+      <button id="paperToggle" title="Gazeteyi aç/kapat" data-en-title="Open/close newspaper">▲</button>
+      <div id="paperinner"></div>
+    </section>
+    <section id="chat" class="pixbox">
+      <h2><span><span data-en="CHAT">SOHBET</span> <b id="chatBadge" class="hidden"></b></span><span class="chatbtns"><button id="chatSnd" type="button" title="Sohbet sesleri" data-en-title="Chat sounds">♪</button><button id="chatMin" type="button">▼</button></span></h2>
+      <div id="chatlog"></div>
+      <div id="typing"></div>
+      <div id="emopick" class="hidden"></div>
+      <form id="chatform" autocomplete="off"><button id="emoBtn" type="button" title="Animasyonlu yüz at" data-en-title="Throw an animated face">☻</button><input id="chatin" maxlength="240" placeholder="Bir şeyler yaz..." data-en-ph="Say something..."><button>▶</button></form>
+    </section>
+  </aside>
+</div>
+
+<div id="lobby" class="overlay">
+  <div class="lobbybox pixbox">
+    <div id="langpick" class="langpick"></div>
+    <button id="lobbySetBtn" class="iconbtn corner hidden" title="Oyun ayarları" data-en-title="Game settings" data-en="&lt;svg&gt;&lt;use href=&quot;#gear&quot;/&gt;&lt;/svg&gt; SETTINGS"><svg><use href="#gear"/></svg> AYARLAR</button>
+    <h1>RETROPOLI</h1>
+    <p class="sub" data-en="DEEDS · DEALS · DEBT">EMLAK · ENTRİKA · İFLAS</p>
+    <!-- 1. adım: sadece isim ve profil fotoğrafı -->
+    <div id="joinform">
+      <label><span data-en="NAME">İSMİN</span> <input id="nameIn" maxlength="16" placeholder="Oyuncu adı" data-en-ph="Player name"></label>
+      <h3 data-en="AVATAR">PROFİL FOTOĞRAFIN</h3>
+      <div id="avatarpick"></div>
+      <button id="joinBtn" class="big" data-en="CONTINUE ▶">DEVAM ▶</button>
+    </div>
+    <!-- 2. adım: oda listesi, oda kurma -->
+    <div id="roomstep" class="hidden">
+      <div id="profilebar"></div>
+      <div class="roomcols">
+        <div>
+          <div class="roomtools"><h3 data-en="ROOMS">ODALAR</h3><span id="roomcount"></span>
+            <input id="roomSearch" maxlength="24" placeholder="🔍 Oda adı, kurucu ya da kod" data-en-ph="🔍 Room name, host or code"></div>
+          <div id="roomlist"></div>
+        </div>
+        <div class="newroom">
+          <h3 data-en="NEW ROOM">YENİ ODA</h3>
+          <label><span data-en="ROOM NAME">ODA ADI</span><input id="roomNameIn" maxlength="24"></label>
+          <label><span data-en="🔒 PASSWORD &lt;small&gt;(optional)&lt;/small&gt;">🔒 ŞİFRE <small>(isteğe bağlı)</small></span><input id="roomPassIn" maxlength="16" autocomplete="off" placeholder="Boş bırakırsan herkes girebilir" data-en-ph="Leave empty for an open room"></label>
+          <button id="createRoomBtn" class="big" data-en="+ CREATE ROOM">+ ODA KUR</button>
+          <p class="hint" data-en="You become the host: you pick the settings and start the game. Colour and token are chosen inside the room.">Kurucu sen olursun: ayarları seçip oyunu sen başlatırsın. Renk ve piyon odanın içinde seçilir.</p>
+        </div>
+      </div>
+    </div>
+    <!-- 3. adım: oda lobisi -->
+    <div id="lobbyroom" class="hidden">
+      <div id="roomhead"></div>
+      <div class="cols">
+        <div>
+          <h3 data-en="AT THE TABLE">MASADAKİLER</h3>
+          <div id="lobbyplayers"></div>
+          <button id="addBotBtn" class="hidden" data-en="+ COMPUTER PLAYER">+ BİLGİSAYAR OYUNCUSU</button>
+          <p id="hostnote"></p>
+          <button id="startBtn" class="big hidden">OYUNU BAŞLAT ▶</button>
+        </div>
+        <div>
+          <h3 data-en="TOKEN">PİYONUN</h3>
+          <div id="lobbytoken"></div>
+          <h3 style="margin-top:16px" data-en="COLOUR">RENGİN</h3>
+          <div id="lobbycolor"></div>
+          <div id="setsummary"></div>
+        </div>
+      </div>
+    </div>
+    <p id="connstate"></p>
+  </div>
+</div>
+
+<div id="settingsModal" class="overlay hidden">
+  <div class="lobbybox pixbox setbox">
+    <button id="setClose" class="corner" data-en="CLOSE ✕">KAPAT ✕</button>
+    <h3 data-en="&lt;svg class=&quot;gi&quot;&gt;&lt;use href=&quot;#gear&quot;/&gt;&lt;/svg&gt; GAME SETTINGS"><svg class="gi"><use href="#gear"/></svg> OYUN AYARLARI</h3>
+    <div id="themebox">
+      <div class="thhead" data-en="LOOK &amp; LANGUAGE &lt;small&gt;only your screen · does not affect the game&lt;/small&gt;">GÖRÜNÜM VE DİL <small>sadece senin ekranın · oyunu etkilemez</small></div>
+      <div id="langpick2" class="langpick inline"></div>
+      <div id="themes"></div>
+      <div id="pxrow"><span data-en="PIXEL DENSITY">PİKSEL YOĞUNLUĞU</span><input type="range" id="pxRange" min="0" max="100" step="5"><b id="pxVal"></b><small data-en="lower = chunkier retro look">düşük = daha iri, retro pikseller</small></div>
+      <label id="fxrow"><input type="checkbox" id="fxToggle"><span data-en="LIVELY SURROUNDINGS">CANLI ORTAM</span><small data-en="lights dim in a crash, a warm party glow in a boom">ekonomi krizinde ışıklar kararır, patlamada sahne parti ışığına bürünür</small></label>
+      <label id="introrow" class="fxrow2"><input type="checkbox" id="introToggle"><span data-en="OPENING ANIMATION">AÇILIŞ ANİMASYONU</span><small data-en="a UFO drops the tokens on GO when a game starts">oyun başlarken bir UFO piyonları BAŞLA karesine bırakır</small></label>
+    </div>
+    <p id="setnote"></p>
+    <button id="leaveRoomBtn2" class="hidden" type="button" data-en="◀ LEAVE ROOM">◀ ODADAN ÇIK</button>
+    <form id="settingsForm"></form>
+  </div>
+</div>
+
+<div id="tradeModal" class="overlay hidden">
+  <div class="lobbybox pixbox tradeboxm">
+    <button id="tradeClose" class="corner" data-en="CLOSE ✕">KAPAT ✕</button>
+    <h3 data-en="⇄ TRADE OFFER">⇄ TAKAS TEKLİFİ</h3>
+    <div id="tradeBody"></div>
+  </div>
+</div>
+
+<div id="debtModal" class="overlay hidden">
+  <div class="lobbybox pixbox debtbox">
+    <h3 data-en="⚠ DEBT · SELL YOUR DEEDS">⚠ BORÇ · TAPULARINI BOZDUR</h3>
+    <div id="debtBody"></div>
+  </div>
+</div>
+
+<div id="gameover" class="overlay hidden"><div class="pixbox lobbybox" id="gameoverbox"></div></div>
+<div id="toast"></div>
+<div class="crt"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
